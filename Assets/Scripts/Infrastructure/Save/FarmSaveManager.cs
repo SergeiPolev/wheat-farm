@@ -327,12 +327,12 @@ namespace WheatFarm.Infrastructure.Save
 
                         float growthFraction = Mathf.InverseLerp(0f, 1f, saved.Growth);
                         float visualScale = saved.BaseScale * Mathf.Lerp(MinGrowthScale, 1f, growthFraction);
+                        var plantData = _plantDb?.GetById(saved.PlantId);
                         props.m = Matrix4x4.TRS(
                             relPos,
                             Quaternion.Euler(0, saved.RotationY, 0),
-                            new Vector3(visualScale, visualScale, visualScale));
+                            plantData != null ? plantData.ScaleVector(visualScale) : Vector3.one * visualScale);
 
-                        var plantData = _plantDb?.GetById(saved.PlantId);
                         int meshId = plantData?.MeshId ?? 1;
                         props.cropState = new Vector4(meshId, saved.Growth, saved.GroundState, 0f);
                         var shown = plantData != null ? plantData.GpuColor(restoredColor) : PlantData.ToGpu(restoredColor);

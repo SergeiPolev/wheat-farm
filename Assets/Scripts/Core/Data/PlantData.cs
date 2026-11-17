@@ -17,6 +17,18 @@ namespace WheatFarm.Core.Data
         public int MeshId = 1;
         public Vector2 ScaleRange = new(0.8f, 1.2f);
 
+        [Tooltip("Per-axis shape on top of the uniform size: x = width (also used for depth), y = height. " +
+                 "(1,1) keeps the model's own proportions.")]
+        public Vector2 Proportions = Vector2.one;
+
+        /// <summary>Instance scale vector for a uniform size (handles a never-set (0,0) as 1).</summary>
+        public Vector3 ScaleVector(float size)
+        {
+            float w = Proportions.x > 0f ? Proportions.x : 1f;
+            float h = Proportions.y > 0f ? Proportions.y : 1f;
+            return new Vector3(size * w, size * h, size * w);
+        }
+
         [Tooltip("Leaf color shown while the cell is unpainted (white). Crop materials with a _Mask take " +
                  "their leaf color entirely from the per-cell color, so white would render white leaves. " +
                  "Materials without a mask ignore it.")]

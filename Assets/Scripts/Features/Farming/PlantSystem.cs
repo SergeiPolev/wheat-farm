@@ -124,8 +124,7 @@ namespace WheatFarm.Farming
             Vector3 relPos = worldPos - _chunkSystem.ChunkBoundsCenter(chunkCoord);
 
             float initScale = cell.BaseScale * MinGrowthScale;
-            props.m = Matrix4x4.TRS(relPos, Quaternion.Euler(0, cell.RotationY, 0),
-                new Vector3(initScale, initScale, initScale));
+            props.m = Matrix4x4.TRS(relPos, Quaternion.Euler(0, cell.RotationY, 0), data.ScaleVector(initScale));
             // gr matrix is NOT modified here — ground tile keeps its fixed size from chunk init
 
             // cropState.x = MeshId (must match material _Id); cropState.y = growth (>0 = visible)
@@ -306,7 +305,8 @@ namespace WheatFarm.Farming
 
             float growthFraction = Mathf.InverseLerp(0f, 1f, cell.Growth);
             float visualScale = cell.BaseScale * Mathf.Lerp(MinGrowthScale, 1f, growthFraction);
-            var scale = new Vector3(visualScale, visualScale, visualScale);
+            var data = _plantDb.GetById(cell.PlantId);
+            var scale = data != null ? data.ScaleVector(visualScale) : new Vector3(visualScale, visualScale, visualScale);
 
             props.m = Matrix4x4.TRS(pos, Quaternion.Euler(0, cell.RotationY, 0), scale);
         }

@@ -19,6 +19,7 @@ MonoBehaviour:
   Material: {fileID: 2100000, guid: 79c0e878adb34ef48ac7633d31e01c6c, type: 2}
   MeshId: 3
   ScaleRange: {x: 0.9, y: 1.4}
+  Proportions: {x: 1.35, y: 0.95}
   NaturalColor: {r: 0.243, g: 0.4, b: 0.204, a: 1}
   GrowthDuration: 40
   NeedsWatering: 1
