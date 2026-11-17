@@ -16,5 +16,8 @@ MonoBehaviour:
   DisplayName: Pink
   Color: {r: 0.9, g: 0.5, b: 0.7, a: 1}
   Cost: 35
-  RequiresCrafting: 0
-  CraftIngredientIds: []
+  RequiresCrafting: 1
+  CraftIngredientIds:
+  - pigment_pink
+  - pigment_pink
+  - pigment_pink

@@ -309,6 +309,11 @@ ff6150d fix: GPU instanced crop rendering — proper scale, cropState, TRS matri
 - **Held tools** (Player/HeldTools): HeldToolView on a ToolSocket under the RightHand bone shows the prop for the equipped tool (WateringCan, Sickle, Dye→PaintBucket, Placement with a non-tree crop→SeedBag); HeldToolPresenter (FarmScope, only if the prefab has the view) polls ToolService + PlacementTool via HeldPropRules. Props are primitive prefabs built by the menu WheatFarm/Build Held Tool Props (Editor/HeldPropBuilder.cs, grip offsets as constants there); re-run it after changing the rig. WheatFarm/Render Held Prop Sheet renders a pose contact sheet.
 - **CoreLoopAutoplay** (Infrastructure/Debug, editor/dev only): live Play Mode run of the whole loop through the real ToolService, PASS/FAIL report + Temp/Screens/live_*.png. Start: `new GameObject().AddComponent<CoreLoopAutoplay>()` in Play Mode, read `CoreLoopAutoplay.Report`. Mutes audio and shrinks container sizes for the run.
 
+### Dye House (pigments → palette colours)
+- `dyehouse` production building (unlock 250c, build 90c), prefab = Workshop cabin + three dye vats + drying line, built by **WheatFarm/Build Dye House** (Editor/DyeHouseSetup.cs, re-runnable: recipes, dye costs, PlaceableData, prefab, PlaceableDatabase entry).
+- Recipes: tomato×3→pigment_red, sunflower×3→pigment_yellow, rose×2→pigment_pink, corn×3→pigment_green, cherry×2→pigment_purple, red+yellow→orange×2.
+- Dyes red/yellow/pink/green/purple/orange: `RequiresCrafting` + `CraftIngredientIds` (3 pigments). `DyeUnlockService.TryUnlock` pays with pigments when the inventory has them (`CanPayWithPigments`), otherwise coins; the palette shows "3 pig" on swatches payable with pigments and refreshes on inventory changes. Blue stays coins/contracts (no blue crop).
+
 ### Rendering Performance Notes
 - ChunkCropRenderer compacts per-mesh instance buffers: each crop pass draws only its visible instances (was all 256 cells × every mesh type). Ground pass keeps the full buffer. Shader untouched.
 - AI models (Buildings/Decor/Characters/Plants FBX) have **Generate Mesh LODs** on — sources untouched.
@@ -326,7 +331,7 @@ ff6150d fix: GPU instanced crop rendering — proper scale, cropState, TRS matri
 ### What's Next (polish & content)
 1. **Tune the tool-charge loop by feel** (and the synthesized sounds — swap in real audio later) — capacities/refill speed live in ToolChargeConfig (registered as an instance in FarmScope).
 2. **Crop shadows** — mesh LODs are in; shadows still roughly double crop cost. Option: CastShadows off for corn/tomato (visual trade-off, decide by eye).
-3. **New building types** — second-tier recipe pack done (oil/popcorn/pie/birdhouse); next content step is a new building + chain.
+3. **New building types** — Dye House done; next: contracts that ask for pigments, or another building + chain.
 
 ### Known Issues
 - DOTween .dll.meta files use PluginImporter v1 (warning on 6000.7; re-save to upgrade).

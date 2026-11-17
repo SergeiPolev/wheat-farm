@@ -16,5 +16,8 @@ MonoBehaviour:
   DisplayName: Purple
   Color: {r: 0.55, g: 0.3, b: 0.7, a: 1}
   Cost: 40
-  RequiresCrafting: 0
-  CraftIngredientIds: []
+  RequiresCrafting: 1
+  CraftIngredientIds:
+  - pigment_purple
+  - pigment_purple
+  - pigment_purple

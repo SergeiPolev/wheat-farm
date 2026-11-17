@@ -3,6 +3,8 @@ using R3;
 using VContainer.Unity;
 using WheatFarm.Core.Data;
 using WheatFarm.Economy;
+using WheatFarm.Inventory;
+using ObservableCollections;
 using WheatFarm.Player.Tools;
 
 namespace WheatFarm.UI
@@ -19,13 +21,15 @@ namespace WheatFarm.UI
         private readonly IDyeUnlockService _unlock;
         private readonly IToolService _tools;
         private readonly DyeTool _dyeTool;
+        private readonly IInventoryService _inventory;
         private readonly CompositeDisposable _disposables = new();
 
         private int _selectedIndex = -1;
 
         public DyeColorPalettePresenter(IDyeColorPaletteView view, DyeDatabase db,
-            IDyeUnlockService unlock, IToolService tools, DyeTool dyeTool)
+            IDyeUnlockService unlock, IToolService tools, DyeTool dyeTool, IInventoryService inventory = null)
         {
+            _inventory = inventory;
             _view = view;
             _db = db;
             _unlock = unlock;
@@ -38,6 +42,7 @@ namespace WheatFarm.UI
             _view.Build(_db.All);
             _view.SwatchClicked += OnSwatchClicked;
             _unlock.Changed += RefreshStates;
+            if (_inventory != null) _inventory.Items.CollectionChanged += OnInventoryChanged;
 
             _tools.CurrentToolId
                 .Subscribe(id => _view.SetVisible(id == ToolId.Dye))
@@ -61,17 +66,25 @@ namespace WheatFarm.UI
             }
         }
 
+        private void OnInventoryChanged(in NotifyCollectionChangedEventArgs<InventoryItem> e) => RefreshStates();
+
         private void RefreshStates()
         {
             var dyes = _db.All;
             for (int i = 0; i < dyes.Count; i++)
-                _view.SetSwatchState(i, _unlock.IsUnlocked(dyes[i]), i == _selectedIndex, dyes[i].Cost);
+            {
+                int pigments = 0;
+                if (_unlock.CanPayWithPigments(dyes[i]))
+                    foreach (var kv in DyeUnlockService.PigmentCost(dyes[i])) pigments += kv.Value;
+                _view.SetSwatchState(i, _unlock.IsUnlocked(dyes[i]), i == _selectedIndex, dyes[i].Cost, pigments);
+            }
         }
 
         public void Dispose()
         {
             _view.SwatchClicked -= OnSwatchClicked;
             _unlock.Changed -= RefreshStates;
+            if (_inventory != null) _inventory.Items.CollectionChanged -= OnInventoryChanged;
             _disposables.Dispose();
         }
     }

@@ -16,7 +16,7 @@ namespace WheatFarm.UI
         event Action<int> SwatchClicked;
         void Build(IReadOnlyList<DyeData> dyes);
         void SetVisible(bool visible);
-        void SetSwatchState(int index, bool unlocked, bool selected, int cost);
+        void SetSwatchState(int index, bool unlocked, bool selected, int cost, int pigmentsReady = 0);
     }
 
     public class DyeColorPaletteView : MonoBehaviour, IDyeColorPaletteView
@@ -104,7 +104,7 @@ namespace WheatFarm.UI
             }
         }
 
-        public void SetSwatchState(int index, bool unlocked, bool selected, int cost)
+        public void SetSwatchState(int index, bool unlocked, bool selected, int cost, int pigmentsReady = 0)
         {
             if (index < 0 || index >= _swatches.Count) return;
             var s = _swatches[index];
@@ -114,7 +114,8 @@ namespace WheatFarm.UI
             s.Fill.color = c;
 
             s.Outline.enabled = selected;
-            s.Price.text = unlocked ? string.Empty : cost.ToString();
+            // Locked: coin price, or the pigment count when the player can pay with Dye House pigments.
+            s.Price.text = unlocked ? string.Empty : pigmentsReady > 0 ? $"{pigmentsReady} pig" : cost.ToString();
         }
     }
 }

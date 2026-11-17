@@ -16,5 +16,8 @@ MonoBehaviour:
   DisplayName: Yellow
   Color: {r: 0.95, g: 0.85, b: 0.2, a: 1}
   Cost: 20
-  RequiresCrafting: 0
-  CraftIngredientIds: []
+  RequiresCrafting: 1
+  CraftIngredientIds:
+  - pigment_yellow
+  - pigment_yellow
+  - pigment_yellow

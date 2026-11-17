@@ -33,7 +33,7 @@ namespace WheatFarm.Tests
             public readonly Dictionary<int, (bool unlocked, bool selected, int cost)> States = new();
             public void Build(IReadOnlyList<DyeData> dyes) => Built = true;
             public void SetVisible(bool visible) => Visible = visible;
-            public void SetSwatchState(int index, bool unlocked, bool selected, int cost)
+            public void SetSwatchState(int index, bool unlocked, bool selected, int cost, int pigmentsReady = 0)
                 => States[index] = (unlocked, selected, cost);
             public void Click(int index) => SwatchClicked?.Invoke(index);
         }

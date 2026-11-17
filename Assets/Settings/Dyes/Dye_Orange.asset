@@ -16,5 +16,8 @@ MonoBehaviour:
   DisplayName: Orange
   Color: {r: 0.95, g: 0.55, b: 0.15, a: 1}
   Cost: 25
-  RequiresCrafting: 0
-  CraftIngredientIds: []
+  RequiresCrafting: 1
+  CraftIngredientIds:
+  - pigment_orange
+  - pigment_orange
+  - pigment_orange
