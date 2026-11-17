@@ -15,11 +15,18 @@ MonoBehaviour:
   PlantId: wheat
   DisplayName: Wheat
   Category: 0
-  Mesh: {fileID: 4300000, guid: ba26f48e9a8e348348e128ffa478cf87, type: 2}
+  Mesh: {fileID: 4300000, guid: ccf60fae632ac4c419059aea3bd8f6a1, type: 2}
   Material: {fileID: 2100000, guid: bfb1947c6982fe545a7ce6ad4f4f1849, type: 2}
   MeshId: 1
-  ScaleRange: {x: 0.028122662, y: 0.035792477}
-  Proportions: {x: 1, y: 1}
+  ScaleRange: {x: 0.02812181, y: 0.035791393}
+  Stages:
+  - FromGrowth: 0
+    MeshId: 11
+  - FromGrowth: 0.34
+    MeshId: 12
+  - FromGrowth: 0.67
+    MeshId: 13
+  Proportions: {x: 1, y: 0.36}
   NaturalColor: {r: 0.8, g: 0.64, b: 0.3, a: 1}
   GrowthDuration: 1
   NeedsWatering: 1

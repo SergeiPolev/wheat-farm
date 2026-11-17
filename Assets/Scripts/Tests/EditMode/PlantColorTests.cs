@@ -37,5 +37,38 @@ namespace WheatFarm.Tests
             else
                 Assert.AreEqual(c, gpu);
         }
+
+        private static PlantData Staged()
+        {
+            var p = Plant(Color.white);
+            p.MeshId = 1;
+            p.Stages = new[]
+            {
+                new GrowthStage { FromGrowth = 0f, MeshId = 11 },
+                new GrowthStage { FromGrowth = 0.34f, MeshId = 12 },
+                new GrowthStage { FromGrowth = 0.67f, MeshId = 13 },
+            };
+            return p;
+        }
+
+        [Test]
+        public void Stages_PickModelByGrowth_MatureOnlyWhenFullyGrown()
+        {
+            var p = Staged();
+            Assert.AreEqual(11, p.MeshIdFor(0.1f));
+            Assert.AreEqual(12, p.MeshIdFor(0.5f));
+            Assert.AreEqual(13, p.MeshIdFor(0.99f));
+            Assert.AreEqual(1, p.MeshIdFor(1f), "harvestable plants must show the mature model");
+        }
+
+        [Test]
+        public void NoStages_AlwaysMatureModel_AndScaleCarriesGrowth()
+        {
+            var p = Plant(Color.white);
+            p.MeshId = 4;
+            Assert.AreEqual(4, p.MeshIdFor(0.1f));
+            Assert.AreEqual(0.3f, p.GrowthScale(0f, 0.3f), 1e-4f);
+            Assert.AreEqual(PlantData.StagedMinScale, Staged().GrowthScale(0f, 0.3f), 1e-4f);
+        }
     }
 }

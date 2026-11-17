@@ -24,13 +24,17 @@ namespace WheatFarm.Editor
         private const int Cell = 8;     // px per palette cell
         private const int Grid = 16;    // cells per side (256 slots)
 
-        /// <summary>Which source materials take the per-cell paint (everything else keeps its own color).</summary>
-        public static readonly Dictionary<string, string[]> Dyeable = new()
+        /// <summary>Crop name -> (source FBX prefix, materials that take the per-cell paint, tuft size or 0).</summary>
+        public static readonly Dictionary<string, (string src, string[] dyeable, int tuft)> Specs = new()
         {
-            ["Wheat"] = new[] { "Yellow" },
-            ["Corn"] = new[] { "Green", "DarkGreen2" },
-            ["Tomato"] = new[] { "Green" },
+            ["Wheat"] = ("Wheat", new[] { "Yellow" }, 5),          // one stalk per model -> 5-stalk tuft
+            ["Corn"] = ("Corn", new[] { "Green", "DarkGreen2" }, 0),
+            ["Tomato"] = ("Tomato", new[] { "Green" }, 0),
+            ["Sunflower"] = ("Flower", new[] { "Cyan" }, 0),        // petals take the paint (natural = yellow)
+            ["Rose"] = ("BushBerries", new[] { "Berry" }, 0),       // berries read as roses (natural = pink)
         };
+
+        public const int Stages = 4;
 
         private static readonly Vector3 LightDir = new Vector3(-0.45f, 0.8f, -0.4f).normalized;
         private static readonly float[] ShadeLevels = { 0.72f, 0.86f, 1f };
@@ -45,20 +49,18 @@ namespace WheatFarm.Editor
             var log = new System.Text.StringBuilder();
             var meshes = new List<(string name, Mesh mesh)>();
 
-            foreach (var kv in Dyeable)
-                for (int stage = 1; stage <= 4; stage++)
+            foreach (var kv in Specs)
+                for (int stage = 1; stage <= Stages; stage++)
                 {
-                    string src = $"{SrcDir}/{kv.Key}_{stage}.fbx";
+                    string src = $"{SrcDir}/{kv.Value.src}_{stage}.fbx";
                     var go = AssetDatabase.LoadAssetAtPath<GameObject>(src);
                     if (go == null) { log.AppendLine("missing " + src); continue; }
-                    var mesh = BakeOne(go, new HashSet<string>(kv.Value), slots);
+                    var mesh = BakeOne(go, new HashSet<string>(kv.Value.dyeable), slots);
+                    // A wheat model is ONE stalk; a cell reads as a field only as a small tuft.
+                    if (kv.Value.tuft > 1) mesh = Tuft(mesh, kv.Value.tuft, 0.095f * mesh.bounds.size.y, 7 + stage);
                     mesh.name = $"Crop_{kv.Key}_{stage}";
                     meshes.Add((mesh.name, mesh));
                 }
-
-            // A mature wheat model is ONE stalk; a cell of wheat reads as a field only as a small tuft.
-            var stalk = meshes.Find(m => m.name == "Crop_Wheat_4").mesh;
-            if (stalk != null) meshes.Add(("Crop_Wheat_Tuft", Tuft(stalk, 5, 0.09f, 7)));
 
             if (slots.Count > Grid * Grid) { log.AppendLine("palette overflow"); return log.ToString(); }
             var (picture, mask) = WritePalette(slots);
@@ -79,7 +81,8 @@ namespace WheatFarm.Editor
                 log.AppendLine($"{name}: {saved.vertexCount}v {saved.GetIndexCount(0) / 3}t lods={saved.lodCount} h={saved.bounds.size.y:F3} w={Mathf.Max(saved.bounds.size.x, saved.bounds.size.z):F3}");
             }
 
-            foreach (var kv in Dyeable) EnsureMaterial(kv.Key, picture, mask);
+            foreach (var kv in Specs)
+                for (int stage = 1; stage <= Stages; stage++) EnsureMaterial($"{kv.Key}_{stage}", picture, mask);
             AssetDatabase.SaveAssets();
             log.AppendLine($"palette slots={slots.Count}");
             return log.ToString();
@@ -156,7 +159,6 @@ namespace WheatFarm.Editor
             var m = new Mesh();
             m.CombineMeshes(parts, true, true);
             m.RecalculateBounds();
-            m.name = "Crop_Wheat_Tuft";
             return m;
         }
 

@@ -15,10 +15,19 @@ MonoBehaviour:
   PlantId: rose
   DisplayName: Rose Bush
   Category: 1
-  Mesh: {fileID: -462981019419857548, guid: 38abb676afed0fa4b91ee74564a7a010, type: 3}
+  Mesh: {fileID: 4300000, guid: bba1a0465c0f4497f892b6cef9320d2b, type: 2}
   Material: {fileID: 2100000, guid: bfb1947c6982fe545a7ce6ad4f4f1849, type: 2}
-  MeshId: 1
-  ScaleRange: {x: 0.8, y: 1.2}
+  MeshId: 5
+  ScaleRange: {x: 0.019157143, y: 0.024381818}
+  Stages:
+  - FromGrowth: 0
+    MeshId: 51
+  - FromGrowth: 0.34
+    MeshId: 52
+  - FromGrowth: 0.67
+    MeshId: 53
+  Proportions: {x: 0.6, y: 0.36}
+  NaturalColor: {r: 0.88, g: 0.24, b: 0.4, a: 1}
   GrowthDuration: 90
   NeedsWatering: 1
   SeedCost: 10

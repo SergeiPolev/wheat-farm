@@ -17,9 +17,33 @@ namespace WheatFarm.Core.Data
         public int MeshId = 1;
         public Vector2 ScaleRange = new(0.8f, 1.2f);
 
+        [Tooltip("Earlier-growth models, ascending by FromGrowth. Below growth 1 the last stage whose FromGrowth " +
+                 "is reached is drawn; fully grown (harvestable) always draws MeshId. Empty = MeshId all the way, " +
+                 "growth shown by scale only.")]
+        public GrowthStage[] Stages;
+
         [Tooltip("Per-axis shape on top of the uniform size: x = width (also used for depth), y = height. " +
                  "(1,1) keeps the model's own proportions.")]
         public Vector2 Proportions = Vector2.one;
+
+        /// <summary>Scale multiplier at seedling when the plant has stage models (they carry most of the growth).</summary>
+        public const float StagedMinScale = 0.8f;
+
+        public bool HasStages => Stages != null && Stages.Length > 0;
+
+        /// <summary>Mesh id (crop pass / material _Id) for a growth value in [0, 1].</summary>
+        public int MeshIdFor(float growth)
+        {
+            if (!HasStages || growth >= 1f) return MeshId;
+            int id = Stages[0].MeshId;
+            foreach (var st in Stages)
+                if (growth >= st.FromGrowth) id = st.MeshId;
+            return id;
+        }
+
+        /// <summary>Size multiplier for a growth value: unstaged plants scale from minScale, staged ones barely.</summary>
+        public float GrowthScale(float growth, float minScale) =>
+            Mathf.Lerp(HasStages ? StagedMinScale : minScale, 1f, Mathf.Clamp01(growth));
 
         /// <summary>Instance scale vector for a uniform size (handles a never-set (0,0) as 1).</summary>
         public Vector3 ScaleVector(float size)
@@ -71,5 +95,12 @@ namespace WheatFarm.Core.Data
 
         [Header("Unlock")]
         public bool UnlockedByDefault;
+    }
+
+    [System.Serializable]
+    public struct GrowthStage
+    {
+        [Range(0f, 1f)] public float FromGrowth;
+        public int MeshId;
     }
 }

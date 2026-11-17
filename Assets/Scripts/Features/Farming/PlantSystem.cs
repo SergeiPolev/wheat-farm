@@ -123,13 +123,13 @@ namespace WheatFarm.Farming
             Vector3 worldPos = _chunkSystem.CellToWorld(chunkCoord, cellX, cellY);
             Vector3 relPos = worldPos - _chunkSystem.ChunkBoundsCenter(chunkCoord);
 
-            float initScale = cell.BaseScale * MinGrowthScale;
+            float initScale = cell.BaseScale * data.GrowthScale(InitialGrowth, MinGrowthScale);
             props.m = Matrix4x4.TRS(relPos, Quaternion.Euler(0, cell.RotationY, 0), data.ScaleVector(initScale));
             // gr matrix is NOT modified here — ground tile keeps its fixed size from chunk init
 
             // cropState.x = MeshId (must match material _Id); cropState.y = growth (>0 = visible)
             // cropState.z = ground state (1=tilled until watered)
-            props.cropState.x = data.MeshId;
+            props.cropState.x = data.MeshIdFor(InitialGrowth);
             props.cropState.y = InitialGrowth;
             props.cropState.z = (float)cell.GroundState;
             props.cropState.w = Time.time; // transition start time (shader animates blend)
@@ -303,10 +303,12 @@ namespace WheatFarm.Farming
             var pos = new Vector3(props.m.m03, props.m.m13, props.m.m23);
             // If matrix was never set (zero), fall back to zero pos (shouldn't happen for planted cells)
 
-            float growthFraction = Mathf.InverseLerp(0f, 1f, cell.Growth);
-            float visualScale = cell.BaseScale * Mathf.Lerp(MinGrowthScale, 1f, growthFraction);
             var data = _plantDb.GetById(cell.PlantId);
+            float visualScale = cell.BaseScale * (data != null
+                ? data.GrowthScale(cell.Growth, MinGrowthScale)
+                : Mathf.Lerp(MinGrowthScale, 1f, Mathf.Clamp01(cell.Growth)));
             var scale = data != null ? data.ScaleVector(visualScale) : new Vector3(visualScale, visualScale, visualScale);
+            if (data != null) props.cropState.x = data.MeshIdFor(cell.Growth); // growth-stage model
 
             props.m = Matrix4x4.TRS(pos, Quaternion.Euler(0, cell.RotationY, 0), scale);
         }

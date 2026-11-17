@@ -15,12 +15,19 @@ MonoBehaviour:
   PlantId: sunflower
   DisplayName: Sunflower
   Category: 0
-  Mesh: {fileID: 2939617724276802617, guid: 292707b5e336fb64fa86fb27a83ed176, type: 3}
+  Mesh: {fileID: 4300000, guid: 874bf9ac6230a469f858b0ba1ffe8ff4, type: 2}
   Material: {fileID: 2100000, guid: 79c0e878adb34ef48ac7633d31e01c6c, type: 2}
   MeshId: 3
-  ScaleRange: {x: 0.9, y: 1.4}
-  Proportions: {x: 1.35, y: 0.95}
-  NaturalColor: {r: 0.243, g: 0.4, b: 0.204, a: 1}
+  ScaleRange: {x: 0.07146199, y: 0.09095162}
+  Stages:
+  - FromGrowth: 0
+    MeshId: 31
+  - FromGrowth: 0.34
+    MeshId: 32
+  - FromGrowth: 0.67
+    MeshId: 33
+  Proportions: {x: 1, y: 0.36}
+  NaturalColor: {r: 0.96, g: 0.74, b: 0.16, a: 1}
   GrowthDuration: 40
   NeedsWatering: 1
   SeedCost: 4

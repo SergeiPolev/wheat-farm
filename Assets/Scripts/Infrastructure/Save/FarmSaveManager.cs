@@ -325,15 +325,16 @@ namespace WheatFarm.Infrastructure.Save
                         Vector3 worldPos = _chunkSystem.CellToWorld(coord, cellX, cellY);
                         Vector3 relPos = worldPos - _chunkSystem.ChunkBoundsCenter(coord);
 
-                        float growthFraction = Mathf.InverseLerp(0f, 1f, saved.Growth);
-                        float visualScale = saved.BaseScale * Mathf.Lerp(MinGrowthScale, 1f, growthFraction);
                         var plantData = _plantDb?.GetById(saved.PlantId);
+                        float visualScale = saved.BaseScale * (plantData != null
+                            ? plantData.GrowthScale(saved.Growth, MinGrowthScale)
+                            : Mathf.Lerp(MinGrowthScale, 1f, Mathf.Clamp01(saved.Growth)));
                         props.m = Matrix4x4.TRS(
                             relPos,
                             Quaternion.Euler(0, saved.RotationY, 0),
                             plantData != null ? plantData.ScaleVector(visualScale) : Vector3.one * visualScale);
 
-                        int meshId = plantData?.MeshId ?? 1;
+                        int meshId = plantData?.MeshIdFor(saved.Growth) ?? 1;
                         props.cropState = new Vector4(meshId, saved.Growth, saved.GroundState, 0f);
                         var shown = plantData != null ? plantData.GpuColor(restoredColor) : PlantData.ToGpu(restoredColor);
                         props.color = new Vector4(shown.r, shown.g, shown.b, shown.a);
