@@ -76,10 +76,6 @@ namespace WheatFarm.Infrastructure
             builder.Register<FarmBootstrap>(Lifetime.Singleton)
                 .As<IStartable>();
 
-            // Crop status markers (needs-water / ready-to-harvest overlay)
-            builder.Register<CropIndicatorSystem>(Lifetime.Singleton)
-                .As<ITickable, System.IDisposable>();
-
             // Phase 5: Harvest → Inventory + Contracts bridge
             builder.Register<HarvestRewardHandler>(Lifetime.Singleton)
                 .As<IInitializable, System.IDisposable>();

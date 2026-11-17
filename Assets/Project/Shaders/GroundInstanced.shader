@@ -20,6 +20,8 @@ Shader "WheatFarm/Ground Instanced"
         _CornerRadius ("Corner Radius", Range(0.0, 0.5)) = 0.25
         _TypeBlendWidth ("Path Type Blend Width", Range(0.05, 0.5)) = 0.15
         _ProximityStrength ("Proximity Blend Strength", Range(0.0, 1.0)) = 0.35
+        _DryPulse ("Dry Soil Pulse (needs water)", Range(0.0, 0.5)) = 0.14
+        _DryPulseSpeed ("Dry Soil Pulse Speed", Float) = 3.2
     }
     SubShader
     {
@@ -70,6 +72,8 @@ Shader "WheatFarm/Ground Instanced"
                 float _CornerRadius;
                 float _TypeBlendWidth;
                 float _ProximityStrength;
+                float _DryPulse;
+                float _DryPulseSpeed;
             CBUFFER_END
 
             struct Attributes
@@ -235,7 +239,8 @@ Shader "WheatFarm/Ground Instanced"
                         {
                             // Soil preview = Tilled slice (1), sampled with the same per-tile UV.
                             half3 soilTex = SAMPLE_TEXTURE2D_ARRAY(_GroundAlbedoArray, sampler_GroundAlbedoArray, input.tileUV, 1).rgb;
-                            half3 soilBase = soilTex * _TintTilled.rgb;
+                            // Neutral soil for the grass halo (dry tint is the pale "needs water" colour).
+                            half3 soilBase = soilTex * lerp(_TintTilled.rgb, _TintWatered.rgb, 0.5);
                             half3 soilLit = soilBase * NdotL * mainLight.color + soilBase * 0.4;
                             return half4(lerp(grassLit, soilLit, prox), 1.0);
                         }
@@ -253,6 +258,11 @@ Shader "WheatFarm/Ground Instanced"
                 else if (state == 6) stateTint = _TintPathBrick;
 
                 half3 stateColor = texColor.rgb * stateTint.rgb;
+
+                // Tilled = planted but not watered yet (harvest/uproot turn cells back to grass), so dry soil
+                // breathes softly to say "water me". Replaces the floating crop markers.
+                if (state == 1)
+                    stateColor *= 1.0 + _DryPulse * sin(_Time.y * _DryPulseSpeed);
 
                 // Soft blend across a seam with a DIFFERENT path type: in a narrow band near the
                 // shared edge, mix in the neighbor type's slice. Each side mixes 50% at the seam,
