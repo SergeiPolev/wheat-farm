@@ -93,9 +93,15 @@ namespace WheatFarm.Player
         {
             Vector3 targetForward;
 
-            if (HasActiveTool())
+            // Moving → always face the walking direction (no strafe/backpedal clips: the free Quaternius
+            // library has none, and the old Mixamo rifle legs didn't match). Tools still act at the cursor.
+            if (_moveDir.sqrMagnitude >= 0.0001f)
             {
-                // Tool equipped → aim at cursor on ground plane.
+                targetForward = _moveDir;
+            }
+            else if (HasActiveTool())
+            {
+                // Standing with a tool → aim at cursor on ground plane.
                 if (!TryGetCursorWorldPoint(out var cursorPoint))
                     return;
 
@@ -106,9 +112,7 @@ namespace WheatFarm.Player
             }
             else
             {
-                // No tool → face movement direction (classic).
-                if (_moveDir.sqrMagnitude < 0.0001f) return;
-                targetForward = _moveDir;
+                return;
             }
 
             Quaternion targetRot = Quaternion.LookRotation(targetForward, Vector3.up);
