@@ -147,9 +147,9 @@ Material:
     - _Surface: 1
     - _UVSec: 0
     - _Upper_Lerp: 3.8797526
-    - _WindHeight: 0.16
+    - _WindHeight: 0.055999998
     - _Wind_Noise_Scale: 0.5
-    - _Wind_Shift_Strenght: 0
+    - _Wind_Shift_Strenght: 2.403846
     - _WorkflowMode: 0
     - _WritesColor: 1
     - _ZTest: 4

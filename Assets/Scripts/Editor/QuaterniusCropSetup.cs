@@ -39,16 +39,21 @@ namespace WheatFarm.Editor
             ("Rose", 5, "Rose", 0.50f, new Color(0.88f, 0.24f, 0.40f), 0.6f),
         };
 
+        /// <summary>Multiplier on the old crops' top sway; tune by eye.</summary>
+        public const float WindAmount = 1f;
+
         /// <summary>
-        /// Wind is OFF for these materials. The shader samples its wind noise at the mesh UV0, and baked UV0 points
-        /// into palette cells, so every colour got its own offset: sunflower heads flew off their stems and corn/
-        /// tomato parts drifted apart. (It also weights sway by OBJECT-space height, tuned for 0.04-unit meshes.)
-        /// Player trampling (_Interaction_*) is world-space and still works.
+        /// The shader sways vertices by lerp(pos, pos + noise * _Wind_Shift_Strenght, clamp(objectY - _WindHeight)),
+        /// with the weight in OBJECT units (tuned for 0.04-unit meshes: WindHeight 0.015, strength 10). The noise UV is
+        /// world XZ (graph edited; it used mesh UV0, which here points into palette cells, so each colour drifted
+        /// separately and sunflower heads flew off). Bottom 35% stays still; the top sways like the old crops.
         /// </summary>
         public static void ApplyWind(Material mat, float objectHeight)
         {
-            mat.SetFloat("_WindHeight", objectHeight);
-            mat.SetFloat("_Wind_Shift_Strenght", 0f);
+            const float oldTopSway = (0.04f - 0.015f) * 10f;
+            float windHeight = objectHeight * 0.35f;
+            mat.SetFloat("_WindHeight", windHeight);
+            mat.SetFloat("_Wind_Shift_Strenght", WindAmount * oldTopSway / Mathf.Max(0.001f, objectHeight - windHeight));
         }
 
         private static int LodFor(string crop, Mesh m)
