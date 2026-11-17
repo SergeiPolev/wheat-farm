@@ -18,7 +18,7 @@ MonoBehaviour:
   Mesh: {fileID: 4300000, guid: 874bf9ac6230a469f858b0ba1ffe8ff4, type: 2}
   Material: {fileID: 2100000, guid: 79c0e878adb34ef48ac7633d31e01c6c, type: 2}
   MeshId: 3
-  ScaleRange: {x: 0.07146199, y: 0.09095162}
+  ScaleRange: {x: 0.05345381, y: 0.06803212}
   Stages:
   - FromGrowth: 0
     MeshId: 31

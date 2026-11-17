@@ -35,29 +35,26 @@ namespace WheatFarm.Editor
             ("Wheat", 1, "Wheat", 0.55f, new Color(0.80f, 0.64f, 0.30f), 1f),
             ("Corn", 2, "Corn", 1.10f, new Color(0.38f, 0.56f, 0.27f), 1f),
             ("Sunflower", 3, "Sunflower", 1.20f, new Color(0.96f, 0.74f, 0.16f), 1f),
-            ("Tomato", 4, "Tomato", 0.62f, new Color(0.30f, 0.50f, 0.24f), 1f),
+            ("Tomato", 4, "Tomato", 0.85f, new Color(0.30f, 0.50f, 0.24f), 1f),
             ("Rose", 5, "Rose", 0.50f, new Color(0.88f, 0.24f, 0.40f), 0.6f),
         };
 
         /// <summary>
-        /// The shader sways vertices by lerp(pos, pos + noise * _Wind_Shift_Strenght, clamp(objectY - _WindHeight)),
-        /// i.e. in OBJECT units. The old materials (WindHeight 0.015, strength 10) assume ~0.04-unit meshes; on
-        /// ~1-unit meshes the tops were thrown far from their bases. Keep the bottom 40% still and give the top the
-        /// same sway as the old crops.
+        /// Wind is OFF for these materials. The shader samples its wind noise at the mesh UV0, and baked UV0 points
+        /// into palette cells, so every colour got its own offset: sunflower heads flew off their stems and corn/
+        /// tomato parts drifted apart. (It also weights sway by OBJECT-space height, tuned for 0.04-unit meshes.)
+        /// Player trampling (_Interaction_*) is world-space and still works.
         /// </summary>
         public static void ApplyWind(Material mat, float objectHeight)
         {
-            const float oldTopSway = (0.04f - 0.015f) * 10f;
-            float windHeight = objectHeight * 0.4f;
-            mat.SetFloat("_WindHeight", windHeight);
-            mat.SetFloat("_Wind_Shift_Strenght", oldTopSway / Mathf.Max(0.001f, objectHeight - windHeight));
+            mat.SetFloat("_WindHeight", objectHeight);
+            mat.SetFloat("_Wind_Shift_Strenght", 0f);
         }
 
         private static int LodFor(string crop, Mesh m)
         {
-            // Wheat tufts are thin flat-shaded stalks: the LOD simplifier collapses them to zero-area
-            // triangles (L1+ renders nothing), so wheat always draws LOD0.
-            if (crop == "Wheat" || crop == "Rose") return 0;   // rose: small separate flowers vanish too
+            // Rose flowers and sunflower petals are small separate pieces the simplifier drops: keep LOD0.
+            if (crop == "Rose" || crop == "Sunflower") return 0;
             int tris = (int)(m.GetIndexCount(0) / 3);
             int lod = tris > 600 ? 2 : tris > 200 ? 1 : 0;   // LOD3 visibly breaks corn/tomato
             return Mathf.Min(lod, Mathf.Max(0, m.lodCount - 1));
