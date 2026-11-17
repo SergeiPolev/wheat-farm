@@ -15,12 +15,12 @@ MonoBehaviour:
   PlantId: wheat
   DisplayName: Wheat
   Category: 0
-  Mesh: {fileID: -462981019419857548, guid: 38abb676afed0fa4b91ee74564a7a010, type: 3}
+  Mesh: {fileID: 4300000, guid: ba26f48e9a8e348348e128ffa478cf87, type: 2}
   Material: {fileID: 2100000, guid: bfb1947c6982fe545a7ce6ad4f4f1849, type: 2}
   MeshId: 1
-  ScaleRange: {x: 0.8, y: 1.2}
-  Proportions: {x: 1.35, y: 0.85}
-  NaturalColor: {r: 0.88, g: 0.72, b: 0.36, a: 1}
+  ScaleRange: {x: 0.028122662, y: 0.035792477}
+  Proportions: {x: 1, y: 1}
+  NaturalColor: {r: 0.8, g: 0.64, b: 0.3, a: 1}
   GrowthDuration: 1
   NeedsWatering: 1
   SeedCost: 3
