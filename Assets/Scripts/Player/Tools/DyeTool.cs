@@ -51,7 +51,7 @@ namespace WheatFarm.Player.Tools
             ref readonly var cell = ref chunk.Cells[chunk.CellIndex(cellX, cellY)];
             if (!BrushPredicates.PlantTargeting(cell)) return false;
             if (_charges == null) return true;
-            return _charges.HasDye && !SameColor(cell.Color, PlantSystem.VividDye(_selectedColor));
+            return _charges.HasDye && !SameColor(cell.Color, _selectedColor);
         }
 
         private static bool SameColor(Color a, Color b) =>

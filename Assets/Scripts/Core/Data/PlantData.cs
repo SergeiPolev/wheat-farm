@@ -17,6 +17,27 @@ namespace WheatFarm.Core.Data
         public int MeshId = 1;
         public Vector2 ScaleRange = new(0.8f, 1.2f);
 
+        [Tooltip("Leaf color shown while the cell is unpainted (white). Crop materials with a _Mask take " +
+                 "their leaf color entirely from the per-cell color, so white would render white leaves. " +
+                 "Materials without a mask ignore it.")]
+        public Color NaturalColor = Color.white;
+
+        /// <summary>Color to upload for a cell: the paint, or the plant's natural color when unpainted.</summary>
+        public Color ShownColor(Color cellColor) => IsUnpainted(cellColor) ? NaturalColor : cellColor;
+
+        /// <summary>
+        /// Value to upload into MeshProperties.color. Colors are authored in sRGB (swatches, atlas picks) but the
+        /// project renders in Linear and the crop shader uses the buffer value as-is, so it must be converted here.
+        /// Uploading sRGB values directly is what made unpainted leaves white and every dye look pastel.
+        /// </summary>
+        public Color GpuColor(Color cellColor) => ToGpu(ShownColor(cellColor));
+
+        public static Color ToGpu(Color srgb) =>
+            QualitySettings.activeColorSpace == ColorSpace.Linear ? srgb.linear : srgb;
+
+        /// <summary>White (the empty-cell default and the "reset" dye) means "not painted".</summary>
+        public static bool IsUnpainted(Color c) => c.r > 0.97f && c.g > 0.97f && c.b > 0.97f;
+
         [Header("Growth")]
         public float GrowthDuration = 60f;
         public bool NeedsWatering = true;

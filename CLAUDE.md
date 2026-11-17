@@ -313,10 +313,13 @@ ff6150d fix: GPU instanced crop rendering — proper scale, cropState, TRS matri
 - ChunkCropRenderer compacts per-mesh instance buffers: each crop pass draws only its visible instances (was all 256 cells × every mesh type). Ground pass keeps the full buffer. Shader untouched.
 - AI models (Buildings/Decor/Characters/Plants FBX) have **Generate Mesh LODs** on — sources untouched.
 - GPU frame time (editor, M-series Mac, 1280x720 game view): empty farm 8.6→4.1ms, full field (6.1k crops) 14.2→8.9ms. Remaining crop cost is mostly corn/tomato meshes (835/1732 tris) + shadows.
+- **Crop Mesh LODs**: veggie FBX have Generate Mesh LODs on; `CropMeshEntry.MeshLod` picks the level by pointing the indirect args at that LOD's index range (Corn L2=255t, Tomato L2=511t, Sunflower L1=192t; no visible difference from the game camera). `CropMeshEntry.CastShadows` per mesh (all on); `FarmRenderConfig.GroundCastsShadows` off (flat tiles). Measured full field: corn 8.7→7.4ms, tomato 9.8→8.8ms. Crop shadows are now the dominant cost (tomato LOD0 7.1ms with shadows vs 3.4 without) — turning them off is the next big lever if needed.
+- **RenderBenchmark** (Infrastructure/Debug, dev-only): fills the field per crop and reports median GPU time per variant (`ChunkCropRenderer.ForceLod/ForceCropShadows`), interleaved rounds because unfocused-Editor GPU clocks drift ±1ms.
+- **Crop colors are uploaded in LINEAR**: `PlantData.GpuColor()` = paint, or `PlantData.NaturalColor` when the cell is unpainted (white), converted sRGB→linear. Masked crop materials (corn/tomato) take leaf color entirely from the buffer (`BaseColor = lerp(color*heightGradient, atlas, mask.R)`), so uploading sRGB white made the field white and every dye pastel. `VividDye` (the old pastel workaround) is removed — dyes now match their swatches.
 
 ### What's Next (polish & content)
 1. **Tune the tool-charge loop by feel** (and the synthesized sounds — swap in real audio later) — capacities/refill speed live in ToolChargeConfig (registered as an instance in FarmScope).
-2. **Crop mesh cost** — corn/tomato meshes are heavy for 6k instances; consider simpler crop meshes or shadow-casting off for crops.
+2. **Crop shadows** — mesh LODs are in; shadows still roughly double crop cost. Option: CastShadows off for corn/tomato (visual trade-off, decide by eye).
 3. **New building types** — second-tier recipe pack done (oil/popcorn/pie/birdhouse); next content step is a new building + chain.
 
 ### Known Issues

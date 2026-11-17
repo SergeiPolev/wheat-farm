@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using WheatFarm.Core.Data;
 
 namespace WheatFarm.Farming
@@ -34,6 +35,12 @@ namespace WheatFarm.Farming
         private Material _groundMaterial;
         private Mesh _groundMesh;
 
+        private readonly ShadowCastingMode _groundShadows;
+
+        /// <summary>Dev/benchmark overrides for every chunk: LOD level (-1 = per-entry) and crop shadow casting.</summary>
+        public static int ForceLod = -1;
+        public static bool? ForceCropShadows;
+
         public ChunkData Chunk => _chunk;
 
         private class CropPass
@@ -45,6 +52,9 @@ namespace WheatFarm.Farming
             public ComputeBuffer InstanceBuffer; // compacted, capacity = cell count
             public int VisibleCount;
             public uint[] Args;
+            public int Lod;          // configured level (clamped)
+            public int DrawnLod = -1;
+            public bool CastShadows;
         }
 
         private MeshProperties[] _scratch;
@@ -59,9 +69,11 @@ namespace WheatFarm.Farming
             ChunkData chunk,
             CropMeshEntry[] cropEntries,
             Mesh groundMesh, Material groundSharedMaterial,
-            float chunkWorldSize)
+            float chunkWorldSize,
+            bool groundCastsShadows = false)
         {
             _chunk = chunk;
+            _groundShadows = groundCastsShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
 
             if (groundMesh != null && groundSharedMaterial != null)
             {
@@ -100,12 +112,11 @@ namespace WheatFarm.Farming
                     Material = new Material(entry.Material),
                     ArgsBuffer = CreateArgsBuffer(entry.Mesh, 0),
                     InstanceBuffer = new ComputeBuffer(count, MeshProperties.Size()),
-                    Args = new uint[]
-                    {
-                        entry.Mesh.GetIndexCount(0), 0,
-                        entry.Mesh.GetIndexStart(0), entry.Mesh.GetBaseVertex(0), 0
-                    }
+                    Args = new uint[] { 0, 0, 0, entry.Mesh.GetBaseVertex(0), 0 },
+                    Lod = Mathf.Clamp(entry.MeshLod, 0, Mathf.Max(0, entry.Mesh.lodCount - 1)),
+                    CastShadows = entry.CastShadows
                 };
+                ApplyLod(pass, pass.Lod);
                 pass.Material.SetBuffer(PerInstanceData, pass.InstanceBuffer);
                 _cropPasses.Add(pass);
             }
@@ -117,6 +128,32 @@ namespace WheatFarm.Farming
                 _groundArgsBuffer = CreateArgsBuffer(_groundMesh, count);
                 _groundMaterial.SetBuffer(PerInstanceData, _meshPropsBuffer);
             }
+        }
+
+        /// <summary>Point the indirect args at one Mesh LOD's index range (LOD0 = whole submesh when no LODs).</summary>
+        private static void ApplyLod(CropPass pass, int lod)
+        {
+            var mesh = pass.Mesh;
+            if (mesh.lodCount > 1)
+            {
+                var r = mesh.GetLod(0, Mathf.Clamp(lod, 0, mesh.lodCount - 1));
+                pass.Args[0] = (uint)r.indexCount;
+                pass.Args[2] = mesh.GetIndexStart(0) + (uint)r.indexStart;
+            }
+            else
+            {
+                pass.Args[0] = mesh.GetIndexCount(0);
+                pass.Args[2] = mesh.GetIndexStart(0);
+            }
+            pass.DrawnLod = lod;
+            pass.ArgsBuffer.SetData(pass.Args);
+        }
+
+        /// <summary>Index count per instance currently drawn by the pass for this mesh id (tests/profiling).</summary>
+        public int DrawnIndexCount(int meshId)
+        {
+            foreach (var p in _cropPasses) if (p.MeshId == meshId) return (int)p.Args[0];
+            return -1;
         }
 
         private static ComputeBuffer CreateArgsBuffer(Mesh mesh, int instanceCount)
@@ -184,13 +221,18 @@ namespace WheatFarm.Farming
         {
             // Ground pass first (always visible, uses gr matrix via vertInstancingGroundSetup)
             if (_groundMesh != null && _groundMaterial != null)
-                Graphics.DrawMeshInstancedIndirect(_groundMesh, 0, _groundMaterial, _bounds, _groundArgsBuffer);
+                Graphics.DrawMeshInstancedIndirect(_groundMesh, 0, _groundMaterial, _bounds, _groundArgsBuffer,
+                    0, null, _groundShadows);
 
             // Crop passes (each material's _Id filters which instances are visible via ShaderGraph)
             foreach (var pass in _cropPasses)
             {
                 if (pass.VisibleCount == 0) continue;
-                Graphics.DrawMeshInstancedIndirect(pass.Mesh, 0, pass.Material, _bounds, pass.ArgsBuffer);
+                int lod = ForceLod >= 0 ? ForceLod : pass.Lod;
+                if (lod != pass.DrawnLod) ApplyLod(pass, lod);
+                bool shadows = ForceCropShadows ?? pass.CastShadows;
+                Graphics.DrawMeshInstancedIndirect(pass.Mesh, 0, pass.Material, _bounds, pass.ArgsBuffer,
+                    0, null, shadows ? ShadowCastingMode.On : ShadowCastingMode.Off);
             }
         }
 

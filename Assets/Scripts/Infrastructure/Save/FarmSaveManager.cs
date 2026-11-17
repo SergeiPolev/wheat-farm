@@ -335,8 +335,8 @@ namespace WheatFarm.Infrastructure.Save
                         var plantData = _plantDb?.GetById(saved.PlantId);
                         int meshId = plantData?.MeshId ?? 1;
                         props.cropState = new Vector4(meshId, saved.Growth, saved.GroundState, 0f);
-                        props.color = new Vector4(restoredColor.r, restoredColor.g,
-                            restoredColor.b, restoredColor.a);
+                        var shown = plantData != null ? plantData.GpuColor(restoredColor) : PlantData.ToGpu(restoredColor);
+                        props.color = new Vector4(shown.r, shown.g, shown.b, shown.a);
                     }
                 }
                 chunk.Dirty = true;

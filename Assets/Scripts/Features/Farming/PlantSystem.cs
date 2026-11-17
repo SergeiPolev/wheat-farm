@@ -134,7 +134,8 @@ namespace WheatFarm.Farming
             props.cropState.y = InitialGrowth;
             props.cropState.z = (float)cell.GroundState;
             props.cropState.w = Time.time; // transition start time (shader animates blend)
-            props.color = new Vector4(cell.Color.r, cell.Color.g, cell.Color.b, cell.Color.a);
+            var shown = data.GpuColor(cell.Color);
+            props.color = new Vector4(shown.r, shown.g, shown.b, shown.a);
 
             chunk.Dirty = true;
             _chunkSystem.UpdateGroundNeighborFlags(chunkCoord, cellX, cellY);
@@ -283,28 +284,14 @@ namespace WheatFarm.Farming
             ref var cell = ref chunk.Cells[idx];
             if (!cell.HasPlant) return;
 
-            // Pre-compensate for the crop shader's lighting wash, which brightens/desaturates the
-            // tint toward pastel. Boosting saturation (and slightly lowering value) makes the painted
-            // plant read closer to the picked swatch. Near-white (the "reset" dye) is left neutral.
-            var dyed = VividDye(color);
-            cell.Color = dyed;
+            cell.Color = color;
             ref var props = ref chunk.MeshProps[idx];
-            props.color = new Vector4(dyed.r, dyed.g, dyed.b, dyed.a);
+            var shown = _plantDb.GetById(cell.PlantId)?.GpuColor(color) ?? PlantData.ToGpu(color);
+            props.color = new Vector4(shown.r, shown.g, shown.b, shown.a);
             chunk.Dirty = true;
-            _feedback?.PlayEffect(FarmFxType.Dye, _chunkSystem.CellToWorld(chunkCoord, cellX, cellY), dyed);
+            _feedback?.PlayEffect(FarmFxType.Dye, _chunkSystem.CellToWorld(chunkCoord, cellX, cellY), color);
         }
 
-        /// <summary>Punch up a dye color to survive the crop shader's lighting wash.</summary>
-        public static Color VividDye(Color c)
-        {
-            Color.RGBToHSV(c, out float h, out float s, out float v);
-            if (s < 0.1f) return c; // white / grey reset stays neutral (no tint)
-            s = Mathf.Clamp01(s * 1.5f + 0.05f);
-            v = Mathf.Clamp01(v * 0.82f);
-            var o = Color.HSVToRGB(h, s, v);
-            o.a = c.a;
-            return o;
-        }
 
         /// <summary>
         /// Reconstruct the TRS matrix from cell placement data + current growth.

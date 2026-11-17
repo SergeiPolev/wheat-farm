@@ -39,7 +39,8 @@ namespace WheatFarm.Farming
                         _entries,
                         _config.GroundMesh,
                         _config.GroundMaterial,
-                        _chunkSystem.ChunkWorldSize);
+                        _chunkSystem.ChunkWorldSize,
+                        _config.GroundCastsShadows);
                     _renderers[chunk.ChunkCoord] = renderer;
                 }
             }

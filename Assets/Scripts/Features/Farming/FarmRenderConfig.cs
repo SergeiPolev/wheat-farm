@@ -14,6 +14,13 @@ namespace WheatFarm.Farming
         public int MeshId;
         public Mesh Mesh;
         public Material Material;
+
+        [Tooltip("Mesh LOD level to draw (needs 'Generate Mesh LODs' on the model importer; clamped to the levels that exist). " +
+                 "From the isometric camera a crop is a few dozen pixels, so LOD0 of a detailed mesh is wasted vertices.")]
+        [Min(0)] public int MeshLod;
+
+        [Tooltip("Cast shadows. Every caster is drawn again into each shadow cascade, so this multiplies the mesh cost.")]
+        public bool CastShadows;
     }
 
     /// <summary>
@@ -43,6 +50,9 @@ namespace WheatFarm.Farming
         [Tooltip("Albedo+normal textures per GroundState. GroundTextureArrayBuilder packs these " +
                  "into the Texture2DArrays assigned to GroundMaterial.")]
         public GroundTextureSet GroundTextures;
+
+        [Tooltip("Ground tiles lie flat on the ground plane, so their shadow pass draws nothing visible.")]
+        public bool GroundCastsShadows;
 
         [Header("Chunk Settings")]
         [Tooltip("World size of one chunk in units")]
