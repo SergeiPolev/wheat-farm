@@ -17,102 +17,102 @@ MonoBehaviour:
     Mesh: {fileID: 4300000, guid: ccf60fae632ac4c419059aea3bd8f6a1, type: 2}
     Material: {fileID: 2100000, guid: 17ddc0430c46c40d8899f6791368bd1c, type: 2}
     MeshLod: 1
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 2
     Mesh: {fileID: 4300000, guid: 3dfdb946b197c4dd589553e035560627, type: 2}
     Material: {fileID: 2100000, guid: 2a4c4cbc5319b4bfa9e3111d1ec4a0ec, type: 2}
     MeshLod: 2
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 3
     Mesh: {fileID: 4300000, guid: 874bf9ac6230a469f858b0ba1ffe8ff4, type: 2}
     Material: {fileID: 2100000, guid: 72689bd7e57c24832b883d1772c83013, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 4
     Mesh: {fileID: 4300000, guid: 49dacfd44988e4f80be101734e5a6a1f, type: 2}
     Material: {fileID: 2100000, guid: 2b034a67437574ba19dafdd9e62a0b34, type: 2}
     MeshLod: 2
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 5
     Mesh: {fileID: 4300000, guid: bba1a0465c0f4497f892b6cef9320d2b, type: 2}
     Material: {fileID: 2100000, guid: 08f3a2bb0f6184a79b4b0b5325975a68, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 11
     Mesh: {fileID: 4300000, guid: fdf85bc4f9360484291b1af131d4b599, type: 2}
     Material: {fileID: 2100000, guid: e37f34935a3cb40f9bfdcedc2f4b19e6, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 12
     Mesh: {fileID: 4300000, guid: ee7acc816b7d84401ba85d06655b29c9, type: 2}
     Material: {fileID: 2100000, guid: 09fe6fa756f1e44e5a950aedd6fd9fc0, type: 2}
     MeshLod: 1
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 13
     Mesh: {fileID: 4300000, guid: 0b717a3e3ab27424197908727f10692a, type: 2}
     Material: {fileID: 2100000, guid: b92c6bd62d8164523b5342218eb39199, type: 2}
     MeshLod: 2
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 21
     Mesh: {fileID: 4300000, guid: 93906cb6f2c09435a907e16305525467, type: 2}
     Material: {fileID: 2100000, guid: 6243f20aa3d034612a19b7f730a2870b, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 22
     Mesh: {fileID: 4300000, guid: 06e25b7735e1f4fbba483147bc50fdb2, type: 2}
     Material: {fileID: 2100000, guid: fbea725fec58e4df9ba45ec7840acbb4, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 23
     Mesh: {fileID: 4300000, guid: 80edb8eeacdbb4447808f01e05b6de89, type: 2}
     Material: {fileID: 2100000, guid: 786eca8aca0064491bc363c67e2b149f, type: 2}
     MeshLod: 1
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 31
     Mesh: {fileID: 4300000, guid: 1d111e4f6939e43c2bc532e2f3dff86e, type: 2}
     Material: {fileID: 2100000, guid: d0b12a9c325aa479b835e9ef820883ba, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 32
     Mesh: {fileID: 4300000, guid: 6fd46053896bb44c1a3ab7cdfc13b8ef, type: 2}
     Material: {fileID: 2100000, guid: 226f0fa7d633e48c6b6d1c213d379d7e, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 33
     Mesh: {fileID: 4300000, guid: ec0a42bd0ed834d62824b0809bd10c42, type: 2}
     Material: {fileID: 2100000, guid: e34c58686fc7643d88b263de09d33c67, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 41
     Mesh: {fileID: 4300000, guid: 07fb5b285057a410a916ef465b6d0d30, type: 2}
     Material: {fileID: 2100000, guid: 4e5bd8924f94a4809ac4486a8b4b4094, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 42
     Mesh: {fileID: 4300000, guid: c4e0d3cb0f19e478b8a508254e128b4a, type: 2}
     Material: {fileID: 2100000, guid: 8bab7663771264b49a0ff17d2c68fbeb, type: 2}
     MeshLod: 1
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 43
     Mesh: {fileID: 4300000, guid: 3482fd87004e94f26bf3a6c5cf12f062, type: 2}
     Material: {fileID: 2100000, guid: f46999b5dcb6f4b06b22b13650279b88, type: 2}
     MeshLod: 2
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 51
     Mesh: {fileID: 4300000, guid: b3f8b82463d53482885e7707334a6e99, type: 2}
     Material: {fileID: 2100000, guid: 74153994e34294ffc95eb0eea4038f19, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 52
     Mesh: {fileID: 4300000, guid: 359a05d1cc4ec472cb9b151617509486, type: 2}
     Material: {fileID: 2100000, guid: 2ec509f47297c44c3a63d695eb4489a2, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   - MeshId: 53
     Mesh: {fileID: 4300000, guid: d8e0426b1294f4a049bcb505b8c3e94c, type: 2}
     Material: {fileID: 2100000, guid: f0afedfc986c34309b4ad31877416a73, type: 2}
     MeshLod: 0
-    CastShadows: 1
+    CastShadows: 0
   CropMesh: {fileID: -462981019419857548, guid: 38abb676afed0fa4b91ee74564a7a010, type: 3}
   CropMaterial: {fileID: 2100000, guid: bfb1947c6982fe545a7ce6ad4f4f1849, type: 2}
   GroundMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}

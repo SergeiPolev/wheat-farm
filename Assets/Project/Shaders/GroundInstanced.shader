@@ -22,6 +22,9 @@ Shader "WheatFarm/Ground Instanced"
         _ProximityStrength ("Proximity Blend Strength", Range(0.0, 1.0)) = 0.35
         _DryPulse ("Dry Soil Pulse (needs water)", Range(0.0, 0.5)) = 0.14
         _DryPulseSpeed ("Dry Soil Pulse Speed", Float) = 3.2
+        _PlantShadow ("Plant Blob Shadow Strength", Range(0.0, 1.0)) = 0.55
+        _PlantShadowSize ("Plant Blob Shadow Radius (tile UV)", Range(0.2, 1.0)) = 0.62
+        _PlantShadowOffset ("Plant Blob Shadow Offset Along Sun (tile UV)", Range(0.0, 0.5)) = 0.14
     }
     SubShader
     {
@@ -74,6 +77,9 @@ Shader "WheatFarm/Ground Instanced"
                 float _ProximityStrength;
                 float _DryPulse;
                 float _DryPulseSpeed;
+                float _PlantShadow;
+                float _PlantShadowSize;
+                float _PlantShadowOffset;
             CBUFFER_END
 
             struct Attributes
@@ -99,6 +105,8 @@ Shader "WheatFarm/Ground Instanced"
                 nointerpolation float2 farmDir : TEXCOORD8;
                 // For path tiles: neighbor GroundState per direction, packed N/E/S/W nibbles
                 nointerpolation uint neighborTypes : TEXCOORD9;
+                // Growth (0..1) of the plant standing on this tile, 0 if none (fake blob shadow)
+                nointerpolation float plantShade : TEXCOORD10;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -125,11 +133,14 @@ Shader "WheatFarm/Ground Instanced"
                 float prox = 0;
                 float2 fDir = float2(0, 0);
                 uint nTypes = 0;
+                float shade = 0;
 
                 #if UNITY_ANY_INSTANCING_ENABLED
                     MeshProperties data = _PerInstanceData[unity_InstanceID];
                     state = data.cropstate.z;
                     startTime = data.cropstate.w;
+                    // cropstate.x = plant mesh id (0 = no plant), cropstate.y = growth
+                    shade = data.cropstate.x > 0.5 ? saturate(data.cropstate.y) : 0;
 
                     if (state > 0.5)
                     {
@@ -150,6 +161,7 @@ Shader "WheatFarm/Ground Instanced"
                 output.neighborFlags = nFlags;
                 output.proximity = prox;
                 output.farmDir = fDir;
+                output.plantShade = shade;
 
                 return output;
             }
@@ -323,6 +335,18 @@ Shader "WheatFarm/Ground Instanced"
                         half3 grassLitU = grassBaseU * grassN * mainLight.color + grassBaseU * 0.4;
                         stateLit = lerp(grassLitU, stateLit, cov);
                     }
+                }
+
+                // Fake plant shadow: crops don't cast real shadows (they cost ~half the crop GPU time), so the
+                // soil under each plant darkens in a soft blob that grows with the plant and leans away from the sun.
+                if (input.plantShade > 0.0)
+                {
+                    float2 away = -mainLight.direction.xz;
+                    away = dot(away, away) > 1e-4 ? normalize(away) : float2(0, 0);
+                    float2 c = float2(0.5, 0.5) + away * _PlantShadowOffset * input.plantShade;
+                    float radius = _PlantShadowSize * lerp(0.45, 1.0, input.plantShade);
+                    float blob = 1.0 - smoothstep(radius * 0.35, radius, length(input.tileUV - c));
+                    stateLit *= 1.0 - _PlantShadow * blob * lerp(0.5, 1.0, input.plantShade);
                 }
 
                 return half4(stateLit, 1.0);

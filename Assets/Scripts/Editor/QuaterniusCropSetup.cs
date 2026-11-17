@@ -108,6 +108,9 @@ namespace WheatFarm.Editor
                     int i = entries.FindIndex(e => e.MeshId == id);
                     var entry = i >= 0 ? entries[i] : new CropMeshEntry { MeshId = id, CastShadows = true };
                     entry.Mesh = mesh; entry.Material = mat; entry.MeshLod = LodFor(c.crop, mesh);
+                    // Real crop shadows cost ~half the crop GPU time; the ground draws a fake blob shadow instead
+                    // (GroundInstanced.shader, _PlantShadow*).
+                    entry.CastShadows = false;
                     if (i >= 0) entries[i] = entry; else entries.Add(entry);
                     log.Append($" {id}:L{entry.MeshLod}");
                 }
