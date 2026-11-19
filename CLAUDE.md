@@ -289,7 +289,7 @@ ff6150d fix: GPU instanced crop rendering — proper scale, cropState, TRS matri
 - BuildingUnlockService (GameScope, mirrors Dye pattern): UnlockedByDefault || granted set; TryUnlock spends PlaceableData.UnlockCost (0 = contract-only); Grant free via ContractData.UnlockBuildingId
 - Locked on start: Bakery 300c, Kitchen 400c, Workshop 400c (coin-only), Sawmill 500c; Mill/Market/Warehouse/Contracts unlocked
 - Catalog gates ONLY Category.Building on click (PathBrick has UnlockedByDefault=0 with no unlock path — must stay selectable); lock badge is service-driven for all placeables
-- Rotation: recipe-output→producer map; a required item produced only by locked buildings → contract hidden; building-reward contracts excluded once owned (IsUnlocked, not UnlockedIds — default-unlocked ids never enter the granted set)
+- Rotation: recipe-output→(building, recipe) map, checked **recursively** (`IsObtainable`): a produced item needs an unlocked producer with a recipe whose inputs are obtainable too — bouquet needs Workshop AND rose, pie needs cherry via jam, pink pigment needs rose; building-reward contracts excluded once owned (IsUnlocked, not UnlockedIds — default-unlocked ids never enter the granted set)
 - Unlock contracts must carry NO other unlock reward (rotation hides on ANY owned reward): golden_harvest→bakery, tomato_crate→kitchen, timber_prep→sawmill; 15 contracts total
 - Save: UnlockedBuildings list, wired next to UnlockedDyes
 
@@ -313,6 +313,7 @@ ff6150d fix: GPU instanced crop rendering — proper scale, cropState, TRS matri
 - `dyehouse` production building (unlock 250c, build 90c), prefab = Workshop cabin + three dye vats + drying line, built by **WheatFarm/Build Dye House** (Editor/DyeHouseSetup.cs, re-runnable: recipes, dye costs, PlaceableData, prefab, PlaceableDatabase entry).
 - Recipes: tomato×3→pigment_red, sunflower×3→pigment_yellow, rose×2→pigment_pink, corn×3→pigment_green, cherry×2→pigment_purple, red+yellow→orange×2.
 - Dyes red/yellow/pink/green/purple/orange: `RequiresCrafting` + `CraftIngredientIds` (3 pigments). `DyeUnlockService.TryUnlock` pays with pigments when the inventory has them (`CanPayWithPigments`), otherwise coins; the palette shows "3 pig" on swatches payable with pigments and refreshes on inventory changes. Blue stays coins/contracts (no blue crop).
+- **Pigment contracts:** `dye_charter` (6 tomato + 6 sunflower → unlocks dyehouse, mirrors golden_harvest), then coin-only consumers `painter_order` (2 red + 2 yellow, 330c), `festival_bunting` (4 orange, 360c), `meadow_mural` (3 green + 2 pink, 450c), `royal_banner` (3 purple, 650c). 24 contracts total. Contract text shows `pigment_red` as "red pigment" (`ContractBoardPresenter.ItemLabel`).
 
 ### Rendering Performance Notes
 - ChunkCropRenderer compacts per-mesh instance buffers: each crop pass draws only its visible instances (was all 256 cells × every mesh type). Ground pass keeps the full buffer. Shader untouched.
@@ -330,8 +331,7 @@ ff6150d fix: GPU instanced crop rendering — proper scale, cropState, TRS matri
 
 ### What's Next (polish & content)
 1. **Tune the tool-charge loop by feel** (and the synthesized sounds — swap in real audio later) — capacities/refill speed live in ToolChargeConfig (registered as an instance in FarmScope).
-2. **Crop shadows** — mesh LODs are in; shadows still roughly double crop cost. Option: CastShadows off for corn/tomato (visual trade-off, decide by eye).
-3. **New building types** — Dye House done; next: contracts that ask for pigments, or another building + chain.
+2. **New building types** — Dye House + pigment contracts done; next: another building + chain (blue still has no crop source — a blue crop or a blue recipe would close the palette).
 
 ### Known Issues
 - DOTween .dll.meta files use PluginImporter v1 (warning on 6000.7; re-save to upgrade).

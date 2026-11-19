@@ -31,7 +31,7 @@ namespace WheatFarm.Economy
         private readonly IBuildingUnlockService _buildings;
         private IDisposable _subscription;
         private bool _sawFirstPhase; // ReadOnlyReactiveProperty replays current value on subscribe
-        private Dictionary<string, List<PlaceableData>> _producers;
+        private Dictionary<string, List<(PlaceableData building, RecipeData recipe)>> _producers;
 
         public ObservableList<ContractData> Available { get; } = new();
         public int DayIndex { get; private set; }
@@ -56,13 +56,13 @@ namespace WheatFarm.Economy
             _buildings = buildings;
         }
 
-        /// <summary>Lazy map: recipe output item → buildings able to produce it.</summary>
-        private Dictionary<string, List<PlaceableData>> Producers
+        /// <summary>Lazy map: recipe output item → (building, recipe) pairs able to produce it.</summary>
+        private Dictionary<string, List<(PlaceableData building, RecipeData recipe)>> Producers
         {
             get
             {
                 if (_producers != null) return _producers;
-                _producers = new Dictionary<string, List<PlaceableData>>();
+                _producers = new Dictionary<string, List<(PlaceableData, RecipeData)>>();
                 if (_placeableDb?.Items != null)
                     foreach (var p in _placeableDb.Items)
                         if (p?.Recipes != null)
@@ -70,8 +70,8 @@ namespace WheatFarm.Economy
                                 if (r != null && !string.IsNullOrEmpty(r.Output.ItemId))
                                 {
                                     if (!_producers.TryGetValue(r.Output.ItemId, out var list))
-                                        _producers[r.Output.ItemId] = list = new List<PlaceableData>();
-                                    list.Add(p);
+                                        _producers[r.Output.ItemId] = list = new List<(PlaceableData, RecipeData)>();
+                                    list.Add((p, r));
                                 }
                 return _producers;
             }
@@ -167,21 +167,47 @@ namespace WheatFarm.Economy
                 if (_contracts.ActiveContracts[i].Data.ContractId == c.ContractId)
                     return false;
 
-            // Requirements must be obtainable: an item that IS a plant must be unlocked, and a
-            // recipe-produced item needs at least one unlocked producer building. Items in neither
-            // set (e.g. wood from uprooting trees) are always obtainable.
+            // Every required item must be obtainable right now (see IsObtainable).
             if (c.Required != null)
+            {
+                var memo = new Dictionary<string, bool>();
                 foreach (var req in c.Required)
-                {
-                    if (_plantDb?.GetById(req.ItemId) != null && !_plants.IsUnlocked(req.ItemId))
+                    if (!IsObtainable(req.ItemId, memo))
                         return false;
-                    if (_buildings != null
-                        && Producers.TryGetValue(req.ItemId, out var producers)
-                        && !producers.Exists(p => _buildings.IsUnlocked(p)))
-                        return false;
-                }
+            }
 
             return true;
+        }
+
+        /// <summary>
+        /// An item that IS a plant must be unlocked. A recipe-produced item needs an unlocked
+        /// producer building with at least one recipe whose inputs are all obtainable themselves
+        /// (so a bouquet needs the Workshop AND roses, a pie needs cherries for the jam). Items in
+        /// neither set (e.g. wood from uprooting trees) are always obtainable. Recipe cycles are
+        /// treated as not obtainable via the cycle (in-progress entries read as false).
+        /// </summary>
+        private bool IsObtainable(string itemId, Dictionary<string, bool> memo)
+        {
+            if (string.IsNullOrEmpty(itemId)) return true;
+            if (memo.TryGetValue(itemId, out var known)) return known;
+
+            if (_plantDb?.GetById(itemId) != null)
+                return memo[itemId] = _plants.IsUnlocked(itemId);
+
+            if (!Producers.TryGetValue(itemId, out var producers))
+                return memo[itemId] = true;
+
+            memo[itemId] = false; // cycle guard
+            foreach (var (building, recipe) in producers)
+            {
+                if (_buildings != null && !_buildings.IsUnlocked(building)) continue;
+                bool inputsOk = true;
+                if (recipe.Inputs != null)
+                    foreach (var input in recipe.Inputs)
+                        if (!IsObtainable(input.ItemId, memo)) { inputsOk = false; break; }
+                if (inputsOk) return memo[itemId] = true;
+            }
+            return false;
         }
     }
 }

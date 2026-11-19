@@ -169,7 +169,7 @@ namespace WheatFarm.UI
             for (int i = 0; i < contract.Required.Length; i++)
             {
                 if (i > 0) sb.Append(", ");
-                sb.Append($"{contract.Required[i].Amount} {contract.Required[i].ItemId}");
+                sb.Append($"{contract.Required[i].Amount} {ItemLabel(contract.Required[i].ItemId)}");
             }
             sb.Append(']');
             AppendReward(sb, contract);
@@ -186,7 +186,7 @@ namespace WheatFarm.UI
                 if (i > 0) sb.Append(", ");
                 var req = contract.Data.Required[i];
                 int have = Math.Min(_inventory.GetAmount(req.ItemId), req.Amount);
-                sb.Append($"{have}/{req.Amount} {req.ItemId}");
+                sb.Append($"{have}/{req.Amount} {ItemLabel(req.ItemId)}");
             }
             sb.Append(')');
             AppendReward(sb, contract.Data);
@@ -226,6 +226,16 @@ namespace WheatFarm.UI
                 need += req.Amount;
             }
             return need > 0 ? (float)have / need : 1f;
+        }
+
+        /// <summary>Readable item id for contract text: "pigment_red" → "red pigment", "x_y" → "x y".</summary>
+        public static string ItemLabel(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return itemId;
+            const string pigment = "pigment_";
+            if (itemId.StartsWith(pigment, StringComparison.Ordinal))
+                return itemId.Substring(pigment.Length).Replace('_', ' ') + " pigment";
+            return itemId.Replace('_', ' ');
         }
     }
 }

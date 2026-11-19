@@ -96,6 +96,25 @@ namespace WheatFarm.Tests
             return p;
         }
 
+        private static RecipeData Recipe(string output, params ItemStack[] inputs)
+        {
+            var r = ScriptableObject.CreateInstance<RecipeData>();
+            r.RecipeId = "to_" + output;
+            r.Inputs = inputs;
+            r.Output = new ItemStack(output, 1);
+            return r;
+        }
+
+        private static PlaceableData Building(string buildingId, bool byDefault, params RecipeData[] recipes)
+        {
+            var p = ScriptableObject.CreateInstance<PlaceableData>();
+            p.PlaceableId = buildingId;
+            p.UnlockedByDefault = byDefault;
+            p.Category = PlaceableCategory.Building;
+            p.Recipes = recipes;
+            return p;
+        }
+
         private static PlaceableDatabase PlaceableDb(params PlaceableData[] placeables)
         {
             var db = ScriptableObject.CreateInstance<PlaceableDatabase>();
@@ -229,6 +248,53 @@ namespace WheatFarm.Tests
             var svc = Service(db);
 
             Assert.AreEqual(0, svc.SelectEligible(10, 0).Count);
+        }
+
+        [Test]
+        public void Eligible_ExcludesProducedItem_WhenRecipeInputPlantLocked()
+        {
+            _placeableDb = PlaceableDb(
+                Building("workshop", true, Recipe("bouquet", new ItemStack("rose", 2))));
+            var svc = Service(Db(Contract("bouquet-req", required: new ItemStack("bouquet", 2))));
+
+            Assert.AreEqual(0, svc.SelectEligible(10, 0).Count, "roses locked → bouquets unobtainable");
+            _plants.Unlock("rose");
+            Assert.AreEqual(1, svc.SelectEligible(10, 0).Count);
+        }
+
+        [Test]
+        public void Eligible_ChainedRecipe_NeedsBuildingAndEveryUpstreamInput()
+        {
+            _placeableDb = PlaceableDb(
+                Building("dyehouse", false,
+                    Recipe("pigment_red", new ItemStack("wheat", 3)),
+                    Recipe("pigment_pink", new ItemStack("rose", 2)),
+                    Recipe("pigment_mix", new ItemStack("pigment_red", 1), new ItemStack("pigment_pink", 1))));
+            var svc = Service(Db(
+                Contract("mix-req", required: new ItemStack("pigment_mix", 2)),
+                Contract("red-req", required: new ItemStack("pigment_red", 2))));
+
+            Assert.AreEqual(0, svc.SelectEligible(10, 0).Count, "dye house locked");
+
+            _buildings.Grant("dyehouse");
+            var ids = svc.SelectEligible(10, 0).Select(c => c.ContractId).ToArray();
+            CollectionAssert.Contains(ids, "red-req");
+            CollectionAssert.DoesNotContain(ids, "mix-req", "pink needs roses, still locked");
+
+            _plants.Unlock("rose");
+            CollectionAssert.Contains(svc.SelectEligible(10, 0).Select(c => c.ContractId).ToArray(), "mix-req");
+        }
+
+        [Test]
+        public void Eligible_AnyWorkingRecipeIsEnough()
+        {
+            // Two ways to make "oil": from rose (locked) or from wheat (open)
+            _placeableDb = PlaceableDb(
+                Building("mill", true, Recipe("oil", new ItemStack("rose", 1))),
+                Building("press", true, Recipe("oil", new ItemStack("wheat", 1))));
+            var svc = Service(Db(Contract("oil-req", required: new ItemStack("oil", 1))));
+
+            Assert.AreEqual(1, svc.SelectEligible(10, 0).Count);
         }
     }
 }

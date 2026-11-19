@@ -207,3 +207,59 @@ MonoBehaviour:
     UnlockDyeId:
     UnlockBuildingId:
     RewardMultiplier: 3
+  - ContractId: dye_charter
+    Description: Deliver 6 tomatoes and 6 sunflowers to found the dye house
+    Required:
+    - ItemId: tomato
+      Amount: 6
+    - ItemId: sunflower
+      Amount: 6
+    CoinReward: 140
+    UnlockPlantId:
+    UnlockDyeId:
+    UnlockBuildingId: dyehouse
+    RewardMultiplier: 2
+  - ContractId: painter_order
+    Description: Supply a painter with 2 red and 2 yellow pigments
+    Required:
+    - ItemId: pigment_red
+      Amount: 2
+    - ItemId: pigment_yellow
+      Amount: 2
+    CoinReward: 330
+    UnlockPlantId:
+    UnlockDyeId:
+    UnlockBuildingId:
+    RewardMultiplier: 2
+  - ContractId: festival_bunting
+    Description: Mix 4 orange pigments to dye the festival bunting
+    Required:
+    - ItemId: pigment_orange
+      Amount: 4
+    CoinReward: 360
+    UnlockPlantId:
+    UnlockDyeId:
+    UnlockBuildingId:
+    RewardMultiplier: 2.5
+  - ContractId: meadow_mural
+    Description: Paint a meadow mural with 3 green and 2 pink pigments
+    Required:
+    - ItemId: pigment_green
+      Amount: 3
+    - ItemId: pigment_pink
+      Amount: 2
+    CoinReward: 450
+    UnlockPlantId:
+    UnlockDyeId:
+    UnlockBuildingId:
+    RewardMultiplier: 2.5
+  - ContractId: royal_banner
+    Description: Dye a royal banner with 3 purple pigments
+    Required:
+    - ItemId: pigment_purple
+      Amount: 3
+    CoinReward: 650
+    UnlockPlantId:
+    UnlockDyeId:
+    UnlockBuildingId:
+    RewardMultiplier: 2.5
